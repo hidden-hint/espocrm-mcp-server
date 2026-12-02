@@ -71,6 +71,7 @@ function fakeResponse(): { response: Response; read: () => string } {
 
 test("verifyAccessToken returns AuthInfo carrying the EspoCRM credential in extra", async (): Promise<void> => {
   const { provider, key }: TestProvider = makeProvider()
+  const expiresAt: number = nowSeconds() + 3600
   const token: string = sealToken(
     {
       kind: "access",
@@ -78,14 +79,14 @@ test("verifyAccessToken returns AuthInfo carrying the EspoCRM credential in extr
       clientId: "client-1",
       scopes: ["s"],
       aud: AUDIENCE,
-      exp: nowSeconds() + 3600,
+      exp: expiresAt,
     },
     key,
   )
   const info: AuthInfo = await provider.verifyAccessToken(token)
   assert.equal(info.clientId, "client-1")
   assert.deepEqual(info.scopes, ["s"])
-  assert.equal(info.expiresAt, nowSeconds() + 3600)
+  assert.equal(info.expiresAt, expiresAt)
   assert.deepEqual(info.extra?.espoCredential, { kind: "espoAuthorization", value: "sealed-value" })
 })
 
